@@ -10,14 +10,16 @@ const GLYPHS = {
 
 const WORD = 'HURERA';
 
+const TITLE = 'senior software engineer';
+
 const PHRASES = [
-  'senior software engineer',
-  'full-stack · cloud · agentic ai',
   'building agent-first infra at pockla',
-  'shipping client products at ripeseed',
+  '2,000 pages built in 40 seconds',
+  'solving customer problems with agentic ai at ripeseed',
+  'full-stack · cloud · agentic ai',
 ];
 
-const HEIGHT = 280;
+const HEIGHT = 286;
 const COLS = 53;
 const ROWS = 7;
 const PITCH = 16;
@@ -26,12 +28,17 @@ const GRID_X = (WIDTH - (COLS * PITCH - (PITCH - CELL))) / 2;
 const GRID_Y = 74;
 const FADE = 124;
 
-const TYPE_SIZE = 24;
+const LEGEND_Y = 198;
+
+const TYPE_SIZE = 22;
 const CHAR = TYPE_SIZE * 0.6;
 const TYPE_X = 66;
-const TYPE_Y = 242;
-const SLOT = 4.8;
+const TYPE_Y = 250;
 const TYPE_DELAY = 1.3;
+const TYPE_SPEED = 0.04;
+const ERASE_SPEED = 0.015;
+const HOLD = 2.4;
+const GAP = 0.35;
 
 function wordCells() {
   const cells = new Set();
@@ -86,18 +93,22 @@ function grid(t) {
 }
 
 function typed(t) {
-  const total = PHRASES.length * SLOT;
+  let clock = 0;
+  const slots = PHRASES.map((phrase) => {
+    const start = clock;
+    const typedAt = start + phrase.length * TYPE_SPEED;
+    const eraseAt = typedAt + HOLD;
+    const erasedAt = eraseAt + phrase.length * ERASE_SPEED;
+    clock = erasedAt + GAP;
+    return { phrase, start, typedAt, eraseAt, erasedAt, end: clock };
+  });
+  const total = round(clock);
   const pct = (seconds) => round((seconds / total) * 100);
   const longest = Math.max(...PHRASES.map((p) => p.length));
   const css = [];
 
-  const lines = PHRASES.map((phrase, i) => {
+  const lines = slots.map(({ phrase, start, typedAt, eraseAt, erasedAt, end }, i) => {
     const width = round(phrase.length * CHAR);
-    const start = i * SLOT;
-    const end = start + SLOT;
-    const typedAt = start + phrase.length * 0.05;
-    const erasedAt = end - 0.3;
-    const eraseAt = erasedAt - phrase.length * 0.02;
 
     css.push(
       `@keyframes c${i}{0%,${pct(start)}%{transform:translateX(0);animation-timing-function:steps(${phrase.length},end)}` +
@@ -115,28 +126,28 @@ function typed(t) {
       `<g class="v${i}">` +
       `<text class="t" x="${TYPE_X}" y="${TYPE_Y}" font-size="${TYPE_SIZE}" textLength="${width}" lengthAdjust="spacing">${esc(phrase)}</text>` +
       `<g class="c${i}">` +
-      `<rect x="${TYPE_X}" y="${TYPE_Y - 24}" width="${round(longest * CHAR + 40)}" height="34" fill="${t.card}"/>` +
-      `<rect class="cur" x="${TYPE_X + 3}" y="${TYPE_Y - 20}" width="11" height="25" rx="2" fill="${t.scale[3]}"/>` +
+      `<rect x="${TYPE_X}" y="${TYPE_Y - 22}" width="${round(longest * CHAR + 40)}" height="32" fill="${t.card}"/>` +
+      `<rect class="cur" x="${TYPE_X + 3}" y="${TYPE_Y - 18}" width="10" height="23" rx="2" fill="${t.scale[3]}"/>` +
       `</g></g>`
     );
   });
 
   return {
     css: css.join(''),
-    clip: `<clipPath id="line"><rect x="${TYPE_X - 1}" y="${TYPE_Y - 26}" width="${round(longest * CHAR + 20)}" height="38"/></clipPath>`,
+    clip: `<clipPath id="line"><rect x="${TYPE_X - 1}" y="${TYPE_Y - 24}" width="${round(longest * CHAR + 20)}" height="36"/></clipPath>`,
     body:
-      `<path d="M40 ${TYPE_Y - 16}l9 8-9 8" fill="none" stroke="${t.scale[3]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M40 ${TYPE_Y - 15}l8.5 7.5-8.5 7.5" fill="none" stroke="${t.scale[3]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<g clip-path="url(#line)">${lines.join('')}</g>`,
   };
 }
 
 function legend(t) {
   const cells = [t.cell, ...t.scale]
-    .map((fill, i) => `<rect x="${678 + i * 16}" y="${TYPE_Y - 13}" width="12" height="12" rx="3" fill="${fill}"/>`)
+    .map((fill, i) => `<rect x="${678 + i * 16}" y="${LEGEND_Y}" width="12" height="12" rx="3" fill="${fill}"/>`)
     .join('');
   return (
-    `<text class="m" x="668" y="${TYPE_Y - 2}" font-size="15" text-anchor="end">less</text>${cells}` +
-    `<text class="m" x="764" y="${TYPE_Y - 2}" font-size="15">more</text>`
+    `<text class="m" x="668" y="${LEGEND_Y + 11}" font-size="15" text-anchor="end">less</text>${cells}` +
+    `<text class="m" x="764" y="${LEGEND_Y + 11}" font-size="15">more</text>`
   );
 }
 
@@ -164,7 +175,7 @@ export function hero(t) {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="title">` +
-    `<title id="title">Hurera Nadeem, senior software engineer</title>` +
+    `<title id="title">Hurera Nadeem, ${TITLE}</title>` +
     `<style>${css}</style>` +
     `<defs>` +
     fade('left', 1, 0) +
@@ -176,8 +187,7 @@ export function hero(t) {
     grid(t) +
     `<rect x=".5" y=".5" width="${WIDTH - 1}" height="${HEIGHT - 1}" rx="13.5" fill="none" stroke="${t.line}"/>` +
     `<text x="40" y="46" font-size="17"><tspan class="m">&lt; </tspan><tspan class="t" font-weight="600">hurera nadeem</tspan><tspan class="m"> /&gt;</tspan></text>` +
-    `<text class="m" x="782" y="46" font-size="16" text-anchor="end">hurera.dev</text>` +
-    `<path d="M790 44l9-9m-7 0h7v7" fill="none" stroke="${t.muted}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<text class="m" x="${WIDTH - 40}" y="46" font-size="16" text-anchor="end">${TITLE}</text>` +
     line.body +
     legend(t) +
     `</svg>\n`

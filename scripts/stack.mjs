@@ -21,7 +21,7 @@ export function stack(t) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="title">` +
     `<title id="title">Stack: ${names.join(', ')}</title>` +
-    `<style>.i{fill:${t.muted};animation:rise .6s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(6px)}}${REDUCED_MOTION}</style>` +
+    `<style>.i{fill:${t.muted};animation:rise .6s ease-out both}@keyframes rise{from{opacity:.3;transform:translateY(4px)}}${REDUCED_MOTION}</style>` +
     icons +
     `</svg>\n`
   );

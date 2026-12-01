@@ -148,10 +148,10 @@ export function hero(t) {
     ...[2, 3].map(
       (level) =>
         `.g${level}{fill:${t.scale[level]};transform-box:fill-box;transform-origin:center;` +
-        `animation:pop .55s cubic-bezier(.2,.9,.3,1.3) both,w${level} 9s linear infinite}` +
+        `animation:pop .5s ease-out both,w${level} 9s linear infinite}` +
         `@keyframes w${level}{0%,8%,100%{fill:${t.scale[level]}}3%{fill:${t.peak}}}`,
     ),
-    `@keyframes pop{from{fill:${t.cell};transform:scale(.5)}}`,
+    `@keyframes pop{0%{fill:${t.scale[0]}}55%{transform:scale(1.22)}}`,
     `.gh{animation:gh 14s ease-in-out infinite}@keyframes gh{0%,12%,100%{fill:${t.cell}}5%{fill:${t.scale[1]}}}`,
     '.halo{animation:halo 2.4s ease-out both}@keyframes halo{0%,35%{opacity:0}}',
     '.cur{animation:blink 1.1s step-end infinite}@keyframes blink{50%{opacity:0}}',

@@ -59,8 +59,7 @@ export function pulse(t, stats) {
     `.f{font-size:${NUM_SIZE}px;font-weight:700;text-anchor:middle}`,
     `.roll{transform:translateY(calc(var(--d)*-${REEL}px));animation:roll 1.4s cubic-bezier(.16,1,.3,1) both}`,
     '@keyframes roll{from{transform:translateY(0)}}',
-    '.b{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.9,.3,1) both}',
-    '@keyframes grow{from{transform:scaleY(0)}}',
+    `.b{animation:lit .5s ease-out both}@keyframes lit{from{fill:${t.cell}}}`,
     '.dot{animation:ping 2.4s ease-in-out infinite}@keyframes ping{50%{opacity:.25}}',
     REDUCED_MOTION,
   ].join('');
